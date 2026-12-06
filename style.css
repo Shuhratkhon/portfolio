@@ -1430,3 +1430,25 @@ img.mono {
     background: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(2px);
 }
+
+/* app icons are square, so show the whole icon instead of cropping it */
+.thumb.icon {
+    object-fit: contain;
+    padding: 6px;
+}
+
+/* live server status next to the project links */
+.server-status {
+    font-size: 0.8rem;
+    color: var(--muted, #9aa4b2);
+    align-self: center;
+}
+.server-status.online {
+    color: #4ade80;
+}
+.server-status.waking {
+    color: #facc15;
+}
+.server-status.offline {
+    color: #f87171;
+}

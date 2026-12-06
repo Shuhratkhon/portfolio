@@ -230,3 +230,34 @@ if (globe) {
     resize();
     draw();
 }
+
+// live server status: ping each project server when the page opens.
+// PharmVault is on Render's free plan, which sleeps after 15 minutes without visitors,
+// so this ping also wakes it up and it is ready by the time someone clicks "Live site".
+// mode "no-cors": I can't read the answer from another site, but the request
+// finishing at all means the server is up.
+document.querySelectorAll(".server-status").forEach(badge => {
+    const started = Date.now();
+    const slowTimer = setTimeout(() => {
+        badge.textContent = "● waking server up… (up to a minute)";
+        badge.className = "server-status waking";
+    }, 3000);
+
+    const controller = new AbortController();
+    const giveUp = setTimeout(() => controller.abort(), 90000);
+
+    fetch(badge.dataset.url, { mode: "no-cors", cache: "no-store", signal: controller.signal })
+        .then(() => {
+            const seconds = Math.round((Date.now() - started) / 1000);
+            badge.textContent = seconds > 3 ? "● server online (woke up in " + seconds + "s)" : "● server online";
+            badge.className = "server-status online";
+        })
+        .catch(() => {
+            badge.textContent = "● server offline right now";
+            badge.className = "server-status offline";
+        })
+        .finally(() => {
+            clearTimeout(slowTimer);
+            clearTimeout(giveUp);
+        });
+});
