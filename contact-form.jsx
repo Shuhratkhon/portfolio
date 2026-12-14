@@ -4,9 +4,9 @@
 // with everything already filled in, then the form says thank you and resets.
 
 const EMAIL = 'shuhratxonizatullayev@gmail.com';
-// my Node.js contact server (server/server.js). Empty until it is deployed on Render;
-// while it is empty, or if the server can't be reached, the form falls back to the email app.
-const CONTACT_API = '';
+// my Node.js contact server (server/server.js), running on Render.
+// if the server can't be reached, the form falls back to the email app.
+const CONTACT_API = 'https://shuhratkhon-contact.onrender.com';
 const MAX = 500;
 const empty = { name: '', email: '', message: '' };
 
@@ -22,6 +22,8 @@ function ContactForm() {
   const [values, setValues] = React.useState(empty);
   const [errors, setErrors] = React.useState({});
   const [thanks, setThanks] = React.useState('');
+  const [sentBy, setSentBy] = React.useState(''); // 'server' or 'email'
+  const [sending, setSending] = React.useState(false);
 
   function change(e) {
     const { name, value } = e.target;
@@ -41,7 +43,9 @@ function ContactForm() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
+    setThanks('');
     if (CONTACT_API) {
+      setSending(true);
       try {
         const res = await fetch(CONTACT_API + '/api/contact', {
           method: 'POST',
@@ -49,17 +53,20 @@ function ContactForm() {
           body: JSON.stringify(values),
         });
         const data = await res.json();
+        setSending(false);
         if (res.status === 422) return setErrors(data.errors); // the server found a problem
         if (!res.ok) throw new Error('server error ' + res.status);
+        setSentBy('server');
         setThanks(values.name.trim());
         setValues(empty);
         return;
       } catch {
-        // server asleep or down: use the email app instead
+        setSending(false); // server down: use the email app instead
       }
     }
 
     openEmailApp();
+    setSentBy('email');
     setThanks(values.name.trim());
     setValues(empty);
   }
@@ -68,7 +75,7 @@ function ContactForm() {
     <form className="contact-form" onSubmit={submit} noValidate>
       {thanks && (
         <p className="cf-thanks" role="status">
-          Thank you, {thanks}! {CONTACT_API ? 'Your message was sent.' : 'Your email app should open with the message ready to send.'}
+          Thank you, {thanks}! {sentBy === 'server' ? 'Your message was sent.' : 'Your email app should open with the message ready to send.'}
         </p>
       )}
 
@@ -88,7 +95,7 @@ function ContactForm() {
       <small id="cf-count" className="cf-count">{values.message.length} / {MAX}</small>
       {errors.message && <p className="cf-error" id="cf-message-err">{errors.message}</p>}
 
-      <button type="submit" className="btn primary">Send message</button>
+      <button type="submit" className="btn primary" disabled={sending}>{sending ? 'Sending... (server may take a minute to wake up)' : 'Send message'}</button>
     </form>
   );
 }

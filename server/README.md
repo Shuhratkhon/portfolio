@@ -17,5 +17,7 @@ npm start            # http://localhost:3001
 3. Copy the service URL (like `https://shuhratkhon-contact.onrender.com`)
 4. Paste it into `CONTACT_API` at the top of `contact-form.jsx` and push
 
+Live now: https://shuhratkhon-contact.onrender.com/health
+
 Render's free plan sleeps after 15 minutes, so the first message can take up to a minute.
 If the server can't be reached, the form falls back to the email app.
