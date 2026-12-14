@@ -1452,3 +1452,54 @@ img.mono {
 .server-status.offline {
     color: #f87171;
 }
+
+/* React contact form */
+.form-title {
+    margin: 36px 0 12px;
+}
+.contact-form {
+    display: grid;
+    gap: 6px;
+    max-width: 560px;
+}
+.contact-form label {
+    font-weight: 600;
+    margin-top: 8px;
+}
+.contact-form input,
+.contact-form textarea {
+    font: inherit;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-solid);
+    color: var(--text);
+}
+.contact-form input:focus-visible,
+.contact-form textarea:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+.contact-form [aria-invalid="true"] {
+    border-color: #f87171;
+}
+.cf-error {
+    color: #f87171;
+    font-size: 0.85rem;
+    margin: 0;
+}
+.cf-count {
+    color: var(--muted);
+    justify-self: end;
+}
+.cf-thanks {
+    color: #4ade80;
+    margin: 0 0 6px;
+}
+.contact-form button {
+    margin-top: 14px;
+    justify-self: start;
+    cursor: pointer;
+    border: none;
+    font: inherit;
+}

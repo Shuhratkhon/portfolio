@@ -533,11 +533,19 @@
             <a class="terminal" href="mailto:shuhratxonizatullayev@gmail.com">
                 <span class="prompt">$</span> mail shuhratxonizatullayev@gmail.com<span class="cursor"></span>
             </a>
+            <h3 class="form-title">Or write to me here</h3>
+            <div id="contact-form"></div>
         </section>
     </main>
 
     <footer>
-        © 2026 Shuhratkhon Izatullaev · made with plain HTML, CSS and JS
+        © 2026 Shuhratkhon Izatullaev · made with HTML, CSS, JS and a little React
     </footer>
+
+    <!-- React for the contact form only -->
+    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+    <script type="text/babel" data-type="module" src="contact-form.jsx"></script>
 </body>
 </html>
