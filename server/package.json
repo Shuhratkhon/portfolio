@@ -1,0 +1,11 @@
+{
+  "name": "portfolio-contact-server",
+  "version": "1.0.0",
+  "description": "Node.js http server that receives my portfolio's contact form",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Shuhratkhon Izatullaev",
+  "license": "ISC"
+}

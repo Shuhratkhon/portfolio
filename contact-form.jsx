@@ -4,6 +4,9 @@
 // with everything already filled in, then the form says thank you and resets.
 
 const EMAIL = 'shuhratxonizatullayev@gmail.com';
+// my Node.js contact server (server/server.js). Empty until it is deployed on Render;
+// while it is empty, or if the server can't be reached, the form falls back to the email app.
+const CONTACT_API = '';
 const MAX = 500;
 const empty = { name: '', email: '', message: '' };
 
@@ -26,23 +29,48 @@ function ContactForm() {
     if (errors[name]) setErrors({ ...errors, [name]: undefined }); // hide the error while fixing it
   }
 
-  function submit(e) {
+  function openEmailApp() {
+    const subject = encodeURIComponent('Hello from ' + values.name);
+    const body = encodeURIComponent(values.message + '\n\n' + values.name + ' (' + values.email + ')');
+    window.location.href = 'mailto:' + EMAIL + '?subject=' + subject + '&body=' + body;
+  }
+
+  async function submit(e) {
     e.preventDefault();
     const found = check(values);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    const subject = encodeURIComponent('Hello from ' + values.name);
-    const body = encodeURIComponent(values.message + '\n\n' + values.name + ' (' + values.email + ')');
-    window.location.href = 'mailto:' + EMAIL + '?subject=' + subject + '&body=' + body;
+    if (CONTACT_API) {
+      try {
+        const res = await fetch(CONTACT_API + '/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(values),
+        });
+        const data = await res.json();
+        if (res.status === 422) return setErrors(data.errors); // the server found a problem
+        if (!res.ok) throw new Error('server error ' + res.status);
+        setThanks(values.name.trim());
+        setValues(empty);
+        return;
+      } catch {
+        // server asleep or down: use the email app instead
+      }
+    }
 
+    openEmailApp();
     setThanks(values.name.trim());
     setValues(empty);
   }
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      {thanks && <p className="cf-thanks" role="status">Thank you, {thanks}! Your email app should open with the message ready to send.</p>}
+      {thanks && (
+        <p className="cf-thanks" role="status">
+          Thank you, {thanks}! {CONTACT_API ? 'Your message was sent.' : 'Your email app should open with the message ready to send.'}
+        </p>
+      )}
 
       <label htmlFor="cf-name">Name</label>
       <input id="cf-name" name="name" value={values.name} onChange={change}
